@@ -33,13 +33,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 </div></div>
 <div id="hint">click once to enable audio · mouse aim/shoot · WASD move · Space shop · Tab perks · Esc options</div>
 
-<script src="index.js"></script>
+<script src="index.js?v=4e08904b1b"></script>
 <script>
 {
 const fill = document.getElementById('fill'), msg = document.getElementById('msg'), err = document.getElementById('err');
 // Engine (.wasm) and game data (.pck) are gzip-compressed and split into small files; reassembled here.
-const PARTS = {"index.wasm": ["engine00.bin"], "index.pck": ["data00.bin", "data01.bin", "data02.bin", "data03.bin", "data04.bin", "data05.bin"]};
-const SIZES = {"engine00.bin": 7997635, "data00.bin": 8000000, "data01.bin": 8000000, "data02.bin": 8000000, "data03.bin": 8000000, "data04.bin": 8000000, "data05.bin": 6691847};
+const PARTS = {"index.wasm": ["engine00.bin?v=ae2afc8280"], "index.pck": ["data00.bin?v=ce2cba3e19", "data01.bin?v=d009c3dfe7", "data02.bin?v=0de91eb4ec", "data03.bin?v=b396de1858", "data04.bin?v=96f83f4184", "data05.bin?v=f719cc2268"]};
+const SIZES = {"engine00.bin?v=ae2afc8280": 7997635, "data00.bin?v=ce2cba3e19": 8000000, "data01.bin?v=d009c3dfe7": 8000000, "data02.bin?v=0de91eb4ec": 8000000, "data03.bin?v=b396de1858": 8000000, "data04.bin?v=96f83f4184": 8000000, "data05.bin?v=f719cc2268": 6692044};
 const TOTAL = Object.values(SIZES).reduce((a, b) => a + b, 0);
 let got = 0;
 const show = (t) => { msg.textContent = t; };
