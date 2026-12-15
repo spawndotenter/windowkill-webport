@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 const fill = document.getElementById('fill'), msg = document.getElementById('msg'), err = document.getElementById('err');
 // Engine (.wasm) and game data (.pck) are gzip-compressed and split into small files; reassembled here.
 const PARTS = {"index.wasm": ["engine00.bin"], "index.pck": ["data00.bin", "data01.bin", "data02.bin", "data03.bin", "data04.bin", "data05.bin"]};
-const SIZES = {"engine00.bin": 7997635, "data00.bin": 8000000, "data01.bin": 8000000, "data02.bin": 8000000, "data03.bin": 8000000, "data04.bin": 8000000, "data05.bin": 6690426};
+const SIZES = {"engine00.bin": 7997635, "data00.bin": 8000000, "data01.bin": 8000000, "data02.bin": 8000000, "data03.bin": 8000000, "data04.bin": 8000000, "data05.bin": 6691847};
 const TOTAL = Object.values(SIZES).reduce((a, b) => a + b, 0);
 let got = 0;
 const show = (t) => { msg.textContent = t; };
