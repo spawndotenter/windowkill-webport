@@ -38,8 +38,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 {
 const fill = document.getElementById('fill'), msg = document.getElementById('msg'), err = document.getElementById('err');
 // Engine (.wasm) and game data (.pck) are gzip-compressed and split into small files; reassembled here.
-const PARTS = {"index.wasm": ["engine00.bin?v=ae2afc8280"], "index.pck": ["data00.bin?v=05bba3fc2b", "data01.bin?v=ae610ef5be", "data02.bin?v=530afaab84", "data03.bin?v=113b11b68b", "data04.bin?v=0e6cafd9db", "data05.bin?v=7703fea146"]};
-const SIZES = {"engine00.bin?v=ae2afc8280": 7997635, "data00.bin?v=05bba3fc2b": 8000000, "data01.bin?v=ae610ef5be": 8000000, "data02.bin?v=530afaab84": 8000000, "data03.bin?v=113b11b68b": 8000000, "data04.bin?v=0e6cafd9db": 8000000, "data05.bin?v=7703fea146": 6693605};
+const PARTS = {"index.wasm": ["engine00.bin?v=ae2afc8280"], "index.pck": ["data00.bin?v=e82d0f8768", "data01.bin?v=1e423c5a0a", "data02.bin?v=a6ac5728dd", "data03.bin?v=79b27919f2", "data04.bin?v=29f3c3fe15", "data05.bin?v=7595750023"]};
+const SIZES = {"engine00.bin?v=ae2afc8280": 7997635, "data00.bin?v=e82d0f8768": 8000000, "data01.bin?v=1e423c5a0a": 8000000, "data02.bin?v=a6ac5728dd": 8000000, "data03.bin?v=79b27919f2": 8000000, "data04.bin?v=29f3c3fe15": 8000000, "data05.bin?v=7595750023": 6694678};
 const TOTAL = Object.values(SIZES).reduce((a, b) => a + b, 0);
 let got = 0;
 const show = (t) => { msg.textContent = t; };
