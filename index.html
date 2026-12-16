@@ -38,15 +38,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 {
 const fill = document.getElementById('fill'), msg = document.getElementById('msg'), err = document.getElementById('err');
 // Engine (.wasm) and game data (.pck) are gzip-compressed and split into small files; reassembled here.
-const PARTS = {"index.wasm": ["engine00.bin?v=ae2afc8280"], "index.pck": ["data00.bin?v=9f8f60ea5c", "data01.bin?v=916ddb7ad6", "data02.bin?v=d4af877a6b", "data03.bin?v=cfb206e7f2", "data04.bin?v=b7c18043cd", "data05.bin?v=b8145e25af"]};
-const SIZES = {"engine00.bin?v=ae2afc8280": 7997635, "data00.bin?v=9f8f60ea5c": 8000000, "data01.bin?v=916ddb7ad6": 8000000, "data02.bin?v=d4af877a6b": 8000000, "data03.bin?v=cfb206e7f2": 8000000, "data04.bin?v=b7c18043cd": 8000000, "data05.bin?v=b8145e25af": 6692691};
+const PARTS = {"index.wasm": ["engine00.bin?v=ae2afc8280"], "index.pck": ["data00.bin?v=05bba3fc2b", "data01.bin?v=ae610ef5be", "data02.bin?v=530afaab84", "data03.bin?v=113b11b68b", "data04.bin?v=0e6cafd9db", "data05.bin?v=7703fea146"]};
+const SIZES = {"engine00.bin?v=ae2afc8280": 7997635, "data00.bin?v=05bba3fc2b": 8000000, "data01.bin?v=ae610ef5be": 8000000, "data02.bin?v=530afaab84": 8000000, "data03.bin?v=113b11b68b": 8000000, "data04.bin?v=0e6cafd9db": 8000000, "data05.bin?v=7703fea146": 6693605};
 const TOTAL = Object.values(SIZES).reduce((a, b) => a + b, 0);
 let got = 0;
 const show = (t) => { msg.textContent = t; };
 const fail = (e) => { err.textContent = String(e && e.message || e); console.error(e); };
 
-async function grab(name) {
-  const r = await fetch(name);
+async function grab(name, fresh) {
+  // 'no-cache' makes the browser check with the server, so a stale cached part can't sneak in
+  const r = await fetch(name + (fresh ? (name.includes('?') ? '&' : '?') + 't=' + Date.now() : ''), { cache: fresh ? 'reload' : 'no-cache' });
   if (!r.ok) throw new Error('Could not load ' + name + ' (' + r.status + ')');
   const reader = r.body.getReader(); const chunks = [];
   for (;;) {
@@ -67,10 +68,21 @@ async function unzip(blob) {
   if (method === 0) return body.arrayBuffer();
   return new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
 }
-async function assemble(key) {
+async function assemble(key, fresh) {
   const blobs = [];
-  for (const p of PARTS[key]) blobs.push(await grab(p));
+  for (const p of PARTS[key]) blobs.push(await grab(p, fresh));
   return new Response(new Blob(blobs).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+// If the pieces don't unpack (e.g. a mix of old and new cached files), download them all fresh once.
+async function assembleSafe(key) {
+  try { return await assemble(key, false); }
+  catch (e) {
+    console.warn('Unpacking ' + key + ' failed (' + e + '); downloading fresh copies', e);
+    for (const p of PARTS[key]) got -= SIZES[p] || 0;
+    show('Refreshing game files…');
+    try { return await assemble(key, true); }
+    catch (e2) { throw new Error('The game files could not be unpacked. Try a hard refresh (Ctrl+Shift+R). Details: ' + e2); }
+  }
 }
 
 // Hand Godot the decompressed files when it asks for index.wasm / index.pck
@@ -92,9 +104,9 @@ function idbOK() {
 (async () => {
   try {
     if (!('DecompressionStream' in window)) throw new Error('This browser is missing DecompressionStream; please use a recent Chrome, Edge, Firefox or Safari.');
-    ready['index.wasm'] = assemble('index.wasm');
+    ready['index.wasm'] = assembleSafe('index.wasm');
     await ready['index.wasm'];
-    ready['index.pck'] = assemble('index.pck');
+    ready['index.pck'] = assembleSafe('index.pck');
     await ready['index.pck'];
     show('Starting engine…'); fill.style.width = '95%';
     const persistent = idbOK();
